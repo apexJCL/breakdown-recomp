@@ -1,0 +1,12 @@
+{
+  "about": "Guest busy-wait loops that tools.recomp --spin-waits lowers to RECOMP_SPIN_WAIT: the loop yields the guest CPU (RECOMP_GUEST_LOCK) on every pass and sleeps under present.pacing = sleep. Listed sites only: a listed site that fails the matcher stops the recomp stage. analysis/recomp/spin_waits.json lists every candidate seen. Without the KickOff sites the main thread holds the one guest CPU for the whole flush wait, no ISR runs, and D3D's callback notify is serviced only by the walker's 50 ms timeout: 15 fps in the intro movies.",
+  "auto": false,
+  "sites": [
+    {"va": "0x001C0880", "note": "D3D KickOff in sub_001C0860: while ([regs+0x100410] & 0x10000), the PFB flush bit the toolkit's ack loop clears once the walker has caught up (the same site as BLiNX 2's 0x002E7F20)"},
+    {"va": "0x001C0970", "note": "D3D KickOff in sub_001C0930 (the push-buffer kick, the hot one: the longest guest-CPU hold of the fix1 run): the same PFB flush-bit wait as 0x001C0880"},
+    {"va": "0x001C0A20", "note": "D3D KickOff in sub_001C0A00: the same PFB flush-bit wait as 0x001C0880"},
+    {"va": "0x0018EC04", "note": "sub_0018EA30 frame end: while ([0x43517C] >= 1), the frames-in-flight count the D3DCALLBACK_WRITE sub_0018E870 decrements from D3D's notify handler (gr_callbacks); the handler needs the guest CPU this loop would otherwise hold"},
+    {"va": "0x0018EAC4", "note": "sub_0018EA30 frame end: while ([0x434F90] < [0x434F60]), the vblank count the callback sub_0018C880 bumps in the D3D vblank DPC, taken when the title asks for more than one vblank a frame"}
+  ],
+  "exclude": []
+}

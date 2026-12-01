@@ -1,0 +1,399 @@
+{
+  "about": "Golden frames for Breakdown (Namco, Xbox): the title, the main menu and the first level under first-person control, each a flip-timed pad script from the bringup's verified route (notes/breakdown-boot/FINDINGS.md). References are recorded on native Windows (bench golden --record); every frame is NOREF until then.",
+  "compare": {
+    "method": "exact pixel hash, else per-channel mean abs diff and share of pixels off by more than pixel_tol in any channel; also the worst 64x64 tile's share of such pixels",
+    "pixel_tol": 8,
+    "max_channel_mae": 1.0,
+    "max_bad_fraction": 0.01,
+    "max_tile_bad_fraction": 0.6,
+    "max_pace_diff": 0.1
+  },
+  "env": {
+    "RECOMP_PB_BACKEND": "d3d11",
+    "RECOMP_TRACE": "flip",
+    "RECOMP_GUEST_LOCK": "1",
+    "RECOMP_DEBUG": "guest_sched=1",
+    "RECOMP_KEYBOARD": "0",
+    "RECOMP_MOUSE": "0",
+    "RECOMP_CONFIG": "none",
+    "RECOMP_MENU": "0",
+    "RECOMP_OVERLAY_STATS": "0",
+    "RECOMP_RENDER_SCALE": "1",
+    "RECOMP_PRESENT_PACING": "spin",
+    "RECOMP_PRESENT_SURFACE": "window"
+  },
+  "env_why": "the launcher's defaults that src/main.c does not set itself (the guest CPU lock and the title's thread priorities, as packaging/launch.env.default.*: the configuration the port was verified in), the flip log the anchors and the pace check read, no keyboard, mouse, player config, menu or stats strip, stock scale and the exact frame wait, as the other games' goldens pin them.",
+  "scenarios": {
+    "title": {
+      "about": "Boot through the Namco, Dolby and opening_b cards (each skipped by a press at a safe distance from the next: a press on the title before its prompt is ignored, so none of these can enter the menu) to the title screen with PRESS START BUTTON, and stay there. Frames are found from the title's first flip (anchor title).",
+      "env": {
+        "RECOMP_PAD_SCRIPT": "f300:start,f450:a,f600:start"
+      },
+      "seconds": 30,
+      "min_flips": 1000,
+      "min_flips_why": "a healthy run makes 60 flips a second from boot (the paced vblank): 1800 in 30 s on the Mac (config-title1: flip 1080 at 18 s). A boot that stalls at the frame-end spin (smoke1, before the gr_callbacks fix) stops at flip 2, and one stuck in a card at ~300-700; the floor turns those into a FAIL in bench golden rather than INCOMPLETE. The title's last checked frame is flip 1081.",
+      "frames": [
+        {
+          "name": "title-logo",
+          "dump": 16,
+          "note": "the title: the BREAKDOWN logo, PRESS START BUTTON, the copyright line (title + 263; the prompt and the line are in from ~+230)",
+          "anchor": {
+            "event": "title",
+            "ref_flip": 720,
+            "why": "the recording run's anchor (golden.py record, 20261128-233914)",
+            "ref_pace": 60.01
+          },
+          "max_bad_fraction": 0.02,
+          "why": "max_bad_fraction 2%: outside the masked prompt the title holds still (flips 960 vs 1020 of config-title1: bad 0.2%, max 9 per channel, in the scanline texture), so a run a flip off still passes; the pulse of the prompt is masked",
+          "masks": [
+            {
+              "rect": [
+                150,
+                320,
+                340,
+                40
+              ],
+              "why": "PRESS START BUTTON pulses (bright to dim and back on the flip clock, about every 40 flips): two title flips 20 apart put 33% of these pixels past tol 8 with mae 26 (config-title1, flips 960 vs 980), while the logo and the copyright line hold still (the logo crop hashes equal between flips 960 and 1020)",
+              "presence": {
+                "pixel_tol": 8,
+                "max_bad_fraction": 0.5,
+                "max_channel_mae": 40,
+                "why": "the prompt must still be there, at whatever point of its pulse: the brightest and dimmest title flips on hand differ by 33% past tol 8 and mae 26 in this rect (config-title1)"
+              }
+            }
+          ],
+          "verdict_window": {
+            "flips": 2,
+            "why": "the title anchor (the first flip over 30 batches after the cards) lands at 698 or 699 from run to run on the Mac (verify/play2 and config-title1: 698; the title golden run 20261128-093608: 699); a flip off puts the pulsing prompt a step out of phase, which the mask carries, and the rest within K=2 flips is the same screen (the logo crop hashes equal 60 flips apart)"
+          },
+          "sha256": "2d4aae3136846283717359c0e639256a2cdb965e72ae7d1d2c0fdc09a02da8b7",
+          "size": [
+            640,
+            480
+          ]
+        },
+        {
+          "name": "title-held",
+          "dump": 18,
+          "note": "the title held with no press (title + 383): the same screen two seconds on, the prompt at another point of its pulse",
+          "anchor": {
+            "event": "title",
+            "ref_flip": 720,
+            "why": "the recording run's anchor (golden.py record, 20261128-233914)",
+            "ref_pace": 60.17
+          },
+          "max_bad_fraction": 0.02,
+          "why": "max_bad_fraction 2%: as title-logo; the frame checks that the title stays up without a press (no attract mode or fade within two seconds of the prompt)",
+          "masks": [
+            {
+              "rect": [
+                150,
+                320,
+                340,
+                40
+              ],
+              "why": "PRESS START BUTTON pulses (bright to dim and back on the flip clock, about every 40 flips): two title flips 20 apart put 33% of these pixels past tol 8 with mae 26 (config-title1, flips 960 vs 980), while the logo and the copyright line hold still (the logo crop hashes equal between flips 960 and 1020)",
+              "presence": {
+                "pixel_tol": 8,
+                "max_bad_fraction": 0.5,
+                "max_channel_mae": 40,
+                "why": "the prompt must still be there, at whatever point of its pulse: the brightest and dimmest title flips on hand differ by 33% past tol 8 and mae 26 in this rect (config-title1)"
+              }
+            }
+          ],
+          "verdict_window": {
+            "flips": 2,
+            "why": "the title anchor (the first flip over 30 batches after the cards) lands at 698 or 699 from run to run on the Mac (verify/play2 and config-title1: 698; the title golden run 20261128-093608: 699); a flip off puts the pulsing prompt a step out of phase, which the mask carries, and the rest within K=2 flips is the same screen (the logo crop hashes equal 60 flips apart)"
+          },
+          "sha256": "2dd1fef85f46e8ad365ab0c3488ce09ea8c16e691f31e4eaff6ceb396e0951ab",
+          "size": [
+            640,
+            480
+          ]
+        }
+      ],
+      "anchors": {
+        "title": {
+          "after_flip": 500,
+          "min_batches": 30,
+          "why": "the title sequence's first flip: title.pak opens (flip 671 on the Mac) and the title draws its black fade-in at 42 batches, after the three XMV cards (namcologo, dolby, opening_b: 7-8 batches each, skipped by the presses). The logo bursts in at +100 (80-144 batches), the logo stands from +210, PRESS START BUTTON and the copyright line from ~+230. Mac reference runs verify/play2 and config-title1: flip 698 (699 in the title golden run 20261128-093608)"
+        }
+      }
+    },
+    "menu": {
+      "about": "The title route, then A on the title's prompt (at f1050: the title takes a press only once its prompt is up, ~230 flips after it opens) into the MAIN MENU (NEW GAME / LOAD GAME / OPTIONS / EXTRAS, NEW GAME highlighted), and stay there. Frames are found from the menu's wipe-in (anchor menu). The steps are flip-timed from boot, as the runtime's inline script allows (a route with @open anchors, which would tie the presses to the opens of title.pak and opening.pak, needs the file form); a host whose cards take a different number of flips moves the title under the fixed presses, and the anchors in the check report it.",
+      "env": {
+        "RECOMP_PAD_SCRIPT": "f300:start,f450:a,f600:start,f1050:a"
+      },
+      "seconds": 36,
+      "min_flips": 1400,
+      "min_flips_why": "60 flips a second from boot: 2160 in 36 s on the Mac. A run that never leaves the title (the A at f1050 lost, or the title not taking input) still flips, so the floor only catches a boot stall; the menu anchor and its frames catch the rest. The last checked frame is flip 1441.",
+      "frames": [
+        {
+          "name": "menu-main",
+          "dump": 22,
+          "note": "MAIN MENU with NEW GAME highlighted (menu + 64; the list is in place from ~+40)",
+          "anchor": {
+            "event": "menu",
+            "ref_flip": 1254,
+            "why": "the recording run's anchor (golden.py record, 20261128-233957)",
+            "ref_pace": 59.56
+          },
+          "max_bad_fraction": 0.02,
+          "why": "max_bad_fraction 2%: with the bar, the hexagon and the NEW tag masked, the idle menu holds still (flips 1320 vs 1380 of the menu run 20261128-093627: 0.06% past tol 8, max 10; vs 1340: 0.44%, in the OPTIONS and EXTRAS hexagons' edges), so a run a flip off still passes",
+          "masks": [
+            {
+              "rect": [
+                0,
+                160,
+                350,
+                40
+              ],
+              "why": "the highlight bar behind NEW GAME pulses on the flip clock with a period of 60 flips (menu run 20261128-093627: flips 1320 vs 1360 and 1420 the same within max 5, 1320 vs 1340 47% of its pixels past tol 8, mae 12). The 60-flip dump grid keeps a frame in phase with its reference, so the mask only covers a run a flip or two off the anchor (the anchor lands at 1256 or 1257 from run to run)",
+              "presence": {
+                "pixel_tol": 8,
+                "max_bad_fraction": 0.6,
+                "max_channel_mae": 20,
+                "why": "the bar must still be there: its two extreme phases differ by 47% past tol 8 and mae 12.3 (menu run 20261128-093627, flips 1320 vs 1340)"
+              }
+            },
+            {
+              "rect": [
+                475,
+                145,
+                80,
+                70
+              ],
+              "why": "the NEW GAME hexagon pulses white to grey on the same 60-flip clock as the bar (flips 1320 vs 1340: 26% past tol 8, mae 25, max 194)",
+              "presence": {
+                "pixel_tol": 8,
+                "max_bad_fraction": 0.4,
+                "max_channel_mae": 40,
+                "why": "the hexagon must still be there: its two extreme phases differ by 26% past tol 8 and mae 25.3 (menu run 20261128-093627)"
+              }
+            },
+            {
+              "rect": [
+                510,
+                276,
+                70,
+                28
+              ],
+              "why": "the NEW tag on EXTRAS flashes (the 64x64 tile at 512,256 holds 20-24% of the pixels past tol 8 between flips 1320 and 1340 or 1420 with the bar and the hexagon masked, max 195)",
+              "presence": {
+                "pixel_tol": 8,
+                "max_bad_fraction": 0.6,
+                "max_channel_mae": 40,
+                "why": "the tag must still be there at some brightness"
+              }
+            }
+          ],
+          "verdict_window": {
+            "flips": 2,
+            "why": "the menu anchor (the wipe-in's batch ramp crossing 150) lands at 1256 or 1257 from run to run on the Mac (config-title1 and the menu run: 1256; verify/play2: 1257); a flip off puts the pulsing bar and hexagon a step out of phase, which the masks carry, and the rest within K=2 flips is the same screen"
+          },
+          "sha256": "bbf57c113d7c0288a8390b57dcf22043c9c4deaa815ea8f7b3e52db60eed270b",
+          "size": [
+            640,
+            480
+          ]
+        },
+        {
+          "name": "menu-held",
+          "dump": 24,
+          "note": "the main menu held with no press (menu + 184): the list stays, NEW GAME highlighted",
+          "anchor": {
+            "event": "menu",
+            "ref_flip": 1254,
+            "why": "the recording run's anchor (golden.py record, 20261128-233957)",
+            "ref_pace": 59.84
+          },
+          "max_bad_fraction": 0.02,
+          "why": "max_bad_fraction 2%: with the bar, the hexagon and the NEW tag masked, the idle menu holds still (flips 1320 vs 1380 of the menu run 20261128-093627: 0.06% past tol 8, max 10; vs 1340: 0.44%, in the OPTIONS and EXTRAS hexagons' edges), so a run a flip off still passes",
+          "masks": [
+            {
+              "rect": [
+                0,
+                160,
+                350,
+                40
+              ],
+              "why": "the highlight bar behind NEW GAME pulses on the flip clock with a period of 60 flips (menu run 20261128-093627: flips 1320 vs 1360 and 1420 the same within max 5, 1320 vs 1340 47% of its pixels past tol 8, mae 12). The 60-flip dump grid keeps a frame in phase with its reference, so the mask only covers a run a flip or two off the anchor (the anchor lands at 1256 or 1257 from run to run)",
+              "presence": {
+                "pixel_tol": 8,
+                "max_bad_fraction": 0.6,
+                "max_channel_mae": 20,
+                "why": "the bar must still be there: its two extreme phases differ by 47% past tol 8 and mae 12.3 (menu run 20261128-093627, flips 1320 vs 1340)"
+              }
+            },
+            {
+              "rect": [
+                475,
+                145,
+                80,
+                70
+              ],
+              "why": "the NEW GAME hexagon pulses white to grey on the same 60-flip clock as the bar (flips 1320 vs 1340: 26% past tol 8, mae 25, max 194)",
+              "presence": {
+                "pixel_tol": 8,
+                "max_bad_fraction": 0.4,
+                "max_channel_mae": 40,
+                "why": "the hexagon must still be there: its two extreme phases differ by 26% past tol 8 and mae 25.3 (menu run 20261128-093627)"
+              }
+            },
+            {
+              "rect": [
+                510,
+                276,
+                70,
+                28
+              ],
+              "why": "the NEW tag on EXTRAS flashes (the 64x64 tile at 512,256 holds 20-24% of the pixels past tol 8 between flips 1320 and 1340 or 1420 with the bar and the hexagon masked, max 195)",
+              "presence": {
+                "pixel_tol": 8,
+                "max_bad_fraction": 0.6,
+                "max_channel_mae": 40,
+                "why": "the tag must still be there at some brightness"
+              }
+            }
+          ],
+          "verdict_window": {
+            "flips": 2,
+            "why": "the menu anchor (the wipe-in's batch ramp crossing 150) lands at 1256 or 1257 from run to run on the Mac (config-title1 and the menu run: 1256; verify/play2: 1257); a flip off puts the pulsing bar and hexagon a step out of phase, which the masks carry, and the rest within K=2 flips is the same screen"
+          },
+          "sha256": "40dafee6cb5d691445d2fa891cbaf6027212e0c47e8b048fc27130fad42f80eb",
+          "size": [
+            640,
+            480
+          ]
+        }
+      ],
+      "anchors": {
+        "title": {
+          "after_flip": 500,
+          "min_batches": 30,
+          "why": "the title sequence's first flip: title.pak opens (flip 671 on the Mac) and the title draws its black fade-in at 42 batches, after the three XMV cards (namcologo, dolby, opening_b: 7-8 batches each, skipped by the presses). The logo bursts in at +100 (80-144 batches), the logo stands from +210, PRESS START BUTTON and the copyright line from ~+230. Mac reference runs verify/play2 and config-title1: flip 698 (699 in the title golden run 20261128-093608)"
+        },
+        "menu": {
+          "after": "title",
+          "after_flip": 1100,
+          "min_batches": 150,
+          "why": "the main menu's panel wiping in after the title took the A at f1050 (the title ignores a press before its prompt is up: the Start at f900 did nothing). The batch count ramps 41 -> 156 over flips 1160-1270, ten a flip; 150 is crossed at 1257 (1256 in config-title1 and the menu golden run 20261128-093627, 1255 in the play golden run 20261128-093857) and the list is in place from ~+40. after_flip 1100 keeps the title's burst (up to 144 batches at 800-845) out. Mac reference runs verify/play2 and config-title1: flip 1257"
+        }
+      }
+    },
+    "play": {
+      "about": "The bringup's verified route to first-person control (verify/play2; FINDINGS.md): the cards, A on the title (f1050), A on NEW GAME (f1350), Start on the NORMAL difficulty (f1500); the spare presses do nothing (the title ignores them before its prompt, the menu while it wipes, the movie altogether). Then the opening_credit movie and the load (55 s) and the first level's opening (the lab cutscene from the gurney, the door; about 225 s at the title's own 30 Hz) that ends on the cabinet view, under first-person control from ~flip 11700. The stick holds from f9000 to f11300 and the f11700 pan are the verified route's, kept so the cabinet view comes as recorded (the merge-head PC runs show it at 11641, the Mac run golden-design/pause1 from 11281). Then Start pauses the game (f11850) and A on CONTINUE resumes it (f12050), and the stick phases of the verified route follow, 250 flips later than before: the get-up, the pan left, the pitch up, the strafe, the A, the walk under the duct (the f14000:rx turn and the f14300:rt punch after the walk stay dropped). Every frame is found from the level's first drawn flip (anchor level) and none sits on a stick: the door is a cutscene view before any input, the cabinet the opening's last view, the PAUSED menu follows a digital press over the frozen cabinet view. A stick-driven view does not reproduce run to run (the merge-head runs 20261128-133714, -134640, -135850: the same 26 steps at the same flips, within 2, and the pan, the lamp and the duct frames 10-80% past tol 8 from the record, the door in or out of the pan; Metal usb-verify-1 vs -2 the same at flip_12820 and 14050), so the stick phases after the pause prove the pad is read to the end (28 steps loaded, the run to its 420 s) with no frame on them. The presses are flip-timed from boot (the level anchor lands at 4947-4949 on the PC, 4946 on the Mac); a host whose movie takes a different number of flips moves the presses against the level, and the anchors in the check report it as INCOMPLETE, never a pass or a FAIL (PC run 20261128-145458: 16 host stalls over 0.3 s in the first 90 s put the level at flip 4560 instead of 4949, the frames out of the dumped ranges; the rerun passed). The runtime's file-form script could tie them to the level (f<flip>:@open:opening.pak), but the CLI's golden tool checks a scenario's script with pad_script.parse(), which refuses an @open entry, so the inline form stays. Under 8 minutes: the last checked frame is at ~320 s and the last hold ends at flip 14150 (~392 s).",
+      "env": {
+        "RECOMP_PAD_SCRIPT": "f300:start,f450:a,f600:start,f750:a,f900:start,f1050:a,f1200:start,f1350:a,f1500:start,f1650:a,f9000:ly=-32767:300,f9400:rx=32767:150,f9700:ly=-32767:300,f10100:rx=-32767:150,f10400:a,f10600:ly=-32767:300,f11000:rx=32767:150,f11300:ly=-32767:300,f11700:rx=32767:120,f11850:start,f12050:a,f12200:ly=32767:200,f12550:ly=-32767:200,f12900:rx=-32767:120,f13150:ry=32767:90,f13400:lx=32767:150,f13700:a,f13850:ly=32767:300"
+      },
+      "seconds": 420,
+      "min_flips": 13500,
+      "min_flips_why": "4946 flips at 60 a second to the level (82 s), then 30 a second (two vblanks a flip, the title's own rate in the level): the last checked frame, 12001, comes at ~320 s and the last step's hold (f13850:ly, 300 flips) ends at 14150, ~392 s; the run goes to its 420 s (15030 flips on the PC). A run that hangs in the load (the opening_credit movie at 10 batches), or crashes in the level (the 0x0011CB30 ICALL miss before the seed), stops well under 13500; the 35 s of slack covers a host whose movie or load takes longer.",
+      "frames": [
+        {
+          "name": "play-door",
+          "dump": 148,
+          "note": "the lab cutscene from the gurney: the double door, closed, with the EXIT sign and the red lamps over it, the wire baskets at the left, the trolley at the right edge (level + 3935; the view holds from ~+3100 to the door's opening at ~+6050, drifting slowly)",
+          "anchor": {
+            "event": "level",
+            "ref_flip": 4944,
+            "why": "the recording run's anchor (golden.py record, 20261128-234047)",
+            "ref_pace": 30.0
+          },
+          "max_bad_fraction": 0.03,
+          "why": "max_bad_fraction 3%: a cutscene view on the level's own clock, before any pad input since the difficulty's Start at f1500 (the A at f1650 lands in the movie, the first stick hold is at f9000); it drifts slowly (win-smoke2 on the PC, dumps 148 vs 149, 60 flips apart: mae 0.97, 2.2% past tol 8; 134 vs 135: 1.68, 3.9%), so a run a few flips off the anchor still passes: the first check against the PC record (20261128-144526 vs -143618) is CLOSE at mae 0.013, 0.007% past tol 8. The merged toolkit renders this lit view as on Metal (the record's play-door.png; win-smoke2's dump 148 on 4dcca650 was washed near white)",
+          "verdict_window": {
+            "flips": 4,
+            "why": "the level anchor moves up to 4 flips run to run (4945-4949) while the opening's clock moves less (the cabinet frame's best-matching flip moved 2 when the anchor moved 4), so the anchored target is 1-2 flips off and a flip within 4 passes; the view drifts under 0.1% a flip"
+          },
+          "sha256": "d94d82d1ef36b153808da2d1d86d371ce59050c08800cd7c7dc9e8db2bf80a90",
+          "size": [
+            640,
+            480
+          ]
+        },
+        {
+          "name": "play-cabinet",
+          "dump": 194,
+          "note": "the first-person view the opening ends on: the TV cabinet on its cart and the computer trolley against the concrete wall, the observation window top left (level + 6695; the view holds from ~+6650 until the get-up at the stick hold f11950)",
+          "anchor": {
+            "event": "level",
+            "ref_flip": 4944,
+            "why": "the recording run's anchor (golden.py record, 20261128-234047)",
+            "ref_pace": 30.0
+          },
+          "max_bad_fraction": 0.03,
+          "why": "max_bad_fraction 3%: a static in-engine view (play golden run 20261128-093857: flip 11641 vs 11642 0.6% past tol 8, vs 11644 1.3%: a slow camera drift), found from the level's first flip since nothing but the level's own timeline shapes it: CLOSE at 0.07-0.09% past tol 8 in the two merge-head check runs (20261128-134640, -135850) against the record 20261128-133714, and at 0.05% against this record (20261128-144526)",
+          "verdict_window": {
+            "flips": 4,
+            "why": "the opening's last view drifts 0.6% a flip and its clock is not the level's first flip alone: run to run the level anchor moved 4 flips (4945, 4949) while the best-matching flip moved 2, so the anchored target is 1-2 flips off (mae 1.15 vs the 1.0 limit in config-golden2's play run) and a flip within 4 passes"
+          },
+          "sha256": "861dd645e85e8c6a4fbb42a0e6f562ea9027c480fc9301b88235b4fefbaf0d61",
+          "size": [
+            640,
+            480
+          ]
+        },
+        {
+          "name": "play-paused",
+          "dump": 200,
+          "note": "the PAUSED menu over the cabinet view, 150 flips after the Start at f11850: CONTINUE highlighted, INVENTORY & SKILLS, SAVE GAME, RESTART, OPTIONS, QUIT GAME, the OBJECTIVES bar, A SELECT / B BACK over the dimmed lab (level + 7055)",
+          "anchor": {
+            "event": "level",
+            "ref_flip": 4944,
+            "why": "the recording run's anchor (golden.py record, 20261128-234047)",
+            "ref_pace": 30.0
+          },
+          "max_bad_fraction": 0.02,
+          "why": "max_bad_fraction 2%: a digital press in the level, the one input a flip-timed script lands the same way run to run; the panel is 2D and the world under it is frozen by the pause (the Mac experiment golden-design/pause1: outside the CONTINUE bar the frames at flips 11900, 11941, 12001 and 12040 are byte-identical, max 0 per channel; the slow drift of the cabinet view stops). Start at f11850 opens it, A at f12050 on CONTINUE resumes (the get-up at f12200 follows, flip_12250), so the frame proves the pad is read in the level and a press reaches the title. The first check against the PC record is CLOSE at mae 0.076, 0.09% past tol 8 (20261128-144526)",
+          "masks": [
+            {
+              "rect": [
+                60,
+                112,
+                520,
+                28
+              ],
+              "why": "the CONTINUE bar pulses on the flip clock (pause1: flips 11900 vs 11941 70% of its pixels past tol 8, mae 54, max 160; 12001 vs 12040 mae 17); the press is timed from boot and the frame from the level anchor, so a run whose anchor is a flip or two off meets the bar at another point of its pulse",
+              "presence": {
+                "pixel_tol": 8,
+                "max_bad_fraction": 0.8,
+                "max_channel_mae": 60,
+                "why": "the bar must still be there, at whatever point of its pulse: its two extreme phases on hand differ by 70% past tol 8 and mae 54 (pause1, flips 11900 vs 11941)"
+              }
+            }
+          ],
+          "verdict_window": {
+            "flips": 4,
+            "why": "as the cabinet: the level anchor moves up to 4 flips run to run and the frozen screen is the same at any flip of the pause (from ~11870 to the resume at 12050), the bar's pulse masked"
+          },
+          "sha256": "ccc26c649dcfca724f71ca5c5092350b23e736a02f862b99795da3949410ac32",
+          "size": [
+            640,
+            480
+          ]
+        }
+      ],
+      "anchors": {
+        "title": {
+          "after_flip": 500,
+          "min_batches": 30,
+          "why": "the title sequence's first flip: title.pak opens (flip 671 on the Mac) and the title draws its black fade-in at 42 batches, after the three XMV cards (namcologo, dolby, opening_b: 7-8 batches each, skipped by the presses). The logo bursts in at +100 (80-144 batches), the logo stands from +210, PRESS START BUTTON and the copyright line from ~+230. Mac reference runs verify/play2 and config-title1: flip 698 (699 in the title golden run 20261128-093608)"
+        },
+        "menu": {
+          "after": "title",
+          "after_flip": 1100,
+          "min_batches": 150,
+          "why": "the main menu's panel wiping in after the title took the A at f1050 (the title ignores a press before its prompt is up: the Start at f900 did nothing). The batch count ramps 41 -> 156 over flips 1160-1270, ten a flip; 150 is crossed at 1257 (1256 in config-title1 and the menu golden run 20261128-093627, 1255 in the play golden run 20261128-093857) and the list is in place from ~+40. after_flip 1100 keeps the title's burst (up to 144 batches at 800-845) out. Mac reference runs verify/play2 and config-title1: flip 1257"
+        },
+        "level": {
+          "after": "menu",
+          "after_flip": 2000,
+          "min_batches": 100,
+          "why": "the first level's first drawn flip (153 batches at 4946 on the Mac) after the main menu (156), the NEW GAME difficulty page (156), the grey and white wipes (50) and the opening_credit.xmv movie (10 batches from 1640, on its own clock for about 55 s; a black 0-batch flip ends it). From here the title waits two vblanks a flip (30 Hz, its own target, [0x434F60] = 2) and the opening runs on the flip clock: the lab cutscene, the door, first-person control from ~+6700. Mac reference runs verify/play2 and review-fix/play2: flip 4946; the play golden run 20261128-093857: 4949 (the movie ends on wall time, so the level's first flip moves a few flips from run to run while the presses, timed from boot, do not)"
+        }
+      }
+    }
+  }
+}

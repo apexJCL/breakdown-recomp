@@ -1,0 +1,38 @@
+Install and update (macOS)
+--------------------------
+Open the .dmg and drag Breakdown.app to Applications, replacing the old
+one for an update. The game files are inside the app. To uninstall, drag
+the app to the Trash; your saves stay in Application Support.
+
+The app is signed ad hoc on the Mac that built it, not notarized. On
+another Mac, Gatekeeper may refuse it: right-click > Open once, or run
+  xattr -dr com.apple.quarantine /Applications/Breakdown.app
+
+To keep saves and settings somewhere else, set BREAKDOWN_DATA_DIR to that
+folder before starting the game.
+@if enhance@
+
+Options
+-------
+Your options live in config/config.toml in
+~/Library/Application Support/Breakdown. The app's
+Contents/Resources/config.default.toml lists every option at its stock
+value. Copy a line from it into your config.toml and change it there, for
+example "scale = 2" under "[render]" to draw at twice the resolution. An
+update replaces config.default.toml but never touches your file.
+@endif@
+
+Launcher settings are KEY=value lines in config/launch.env in the same
+folder; the app's Contents/Resources/launch.env.default lists the defaults.
+
+Note: this is an early port. It has been brought up on Metal with a
+scripted controller from the title screen through the main menu and the
+opening of the first level into first-person control; a full play-through
+has not been tried, and the sound has not been checked.
+
+Controls
+--------
+Use a controller (Xbox, PlayStation or another SDL-supported pad); it is
+player 1. The game reads only the pad: left stick walks, right stick
+looks, the right trigger punches, A uses what is in front of you, Start
+pauses.

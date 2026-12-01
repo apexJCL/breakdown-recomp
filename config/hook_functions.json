@@ -1,0 +1,46 @@
+{
+ "version": 1,
+ "mods": {
+  "hook_functions": [
+   "0x00021D80",
+   "0x00180680",
+   "0x001826A0"
+  ],
+  "signatures": {},
+  "st0": [],
+  "no_st0": [
+   "0x00021D80",
+   "0x00180680",
+   "0x001826A0"
+  ]
+ },
+ "functions": [
+  {
+   "entry": "0x00021D80",
+   "va": "0x00021D80",
+   "name": "sub_00021D80",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x00180680",
+   "va": "0x00180680",
+   "name": "sub_00180680",
+   "signature": "",
+   "ret_pop": 0,
+   "x87": false,
+   "x87_from": "override"
+  },
+  {
+   "entry": "0x001826A0",
+   "va": "0x001826A0",
+   "name": "sub_001826A0",
+   "signature": "",
+   "ret_pop": 8,
+   "x87": false,
+   "x87_from": "override"
+  }
+ ]
+}

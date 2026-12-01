@@ -1,0 +1,214 @@
+# game.toml: what xboxrecomp-cli needs to know about BREAKDOWN. The CLI reads
+# it on every command; every key and its default is in the CLI's
+# docs/manifest.md. Written by `xbr new`; the CLI never writes it again.
+schema = 1
+
+[game]
+name = "BREAKDOWN"
+slug = "breakdown"
+
+[xbe]
+path = "game_files/default.xbe"
+# The certificate's title ID: `package` refuses a dump with another one.
+title_id = 0x4E4D0009
+# Known dumps (sha256 of default.xbe): the one the goldens are recorded on
+# (`bench golden` refuses another); empty would accept any dump.
+sha256 = ["704cc911efa0e88dcfff08a10f693810372743f58f3edddc4e8107247b1c8b63"]
+# The release this port is made from (breakdown fingerprint --toml).
+region = 0x1  # NTSC-U
+version = 3
+title = "BREAKDOWN"
+
+# Each section's sha256, for the warning another dump gets (modded code, a
+# data-only change or another release).
+[xbe.sections]
+".text" = "8750da856d3161dba6a0bc935d12612153aa95cc9d666bd3b5b77852b479de33"
+"D3D" = "0021dab7708a2645bbc39a06ca7d376bf5b5d26269e375da3a13a78e18a1ee7c"
+"D3DX" = "db709b05bfeac505ca9ab1047ab079945e89bf3ef4ca3491378010e30236108e"
+"XGRPH" = "110b3c151b243c483689e41eb2305fac4439c94082ed0e77609f699050548e97"
+"DSOUND" = "7e7e708044f15bf17fc8f3f37941e066422f46097ca211b5c9e6239115c6dba2"
+"XMV" = "21d2063efea45e5ffbd07031b1e6861f2138e4d1bae2a5f62b98d5837e1bb0a8"
+"XPP" = "3c9207cf85916bc111360dd74c8aa514669a82a7614e0a02e7779ac8841195fb"
+".rdata" = "010db03424720178dbea086969cc47e5ad8a82f9afd24e3f9efe1d0f322d846d"
+".data" = "ec303b63750a4214aad315555ac699aae3fec57d5b62afa3c5fbf9b6433939f2"
+"DOLBY" = "f0a884e7a36c81d3f6e5254ea998ced15c326d5212f2dbc341c1afb3817c780d"
+"$$XTIMAGE" = "10812c1715f294483e3282c6ee19869baf106bd7d15a509438e1c8108504e028"
+"$$XSIMAGE" = "31c83c42d4e9efd7221658d0c58228e9316ce03bff39c767b53b1fc70473649b"
+".XTLID" = "33b4840d7c2a5e1c80d636e0e5e022045a774535b2c84491fa14644384a673fc"
+
+[cli]
+# The xboxrecomp-cli ./breakdown runs: the bootstrap clones it at this release
+# tag (or commit) when it finds none; with both, the commit locks the tag.
+# `breakdown pins refresh` prints the newest release.
+tag = "v0.24.0"
+commit = "61c54eb11033c3927b8aa22ba4db9942b547baad"
+url = "https://github.com/apexJCL/xboxrecomp-cli.git"
+
+[toolkit]
+# `breakdown setup` clones it into external/xboxrecomp at this commit. A
+# release tag pins it too: tag = "..." (branch is then optional).
+url = "https://github.com/apexJCL/xboxrecomp.git"
+branch = "blinx2/portability"
+tag = "blinx2-v0.17.0"
+commit = "37c06e68865042d4874c0c79c3e7f06a05e312ed"
+
+[toolchain]
+# The llvm-mingw release the windows target cross-compiles with, on every host.
+llvm_mingw = "20260922"
+
+[pipeline]
+# Stamped into every generated file: fixed for the life of the game.
+game_name = "BREAKDOWN"
+gen = "src/recomp/gen"
+out = "analysis"
+# Function starts the disassembler missed (ICALL failures at runtime).
+seeds = ["config/seed_functions.json"]
+# Busy-wait loops lowered to a yielding wait (the D3D KickOff flush waits and
+# the frame end's in-flight spin; see the file's notes).
+spin_waits = "config/spin_waits.json"
+# The toolkit's icall_feedback database belongs to another game: off.
+icall_seeds = false
+exclude_manual = "src/recomp_manual.c"
+
+[pipeline.disasm]
+# Every code section: without the XDK sections (D3D, DSOUND, XGRPH, ...)
+# there are no function boundaries there, and their internal calls become
+# stubs. A title whose XBE flags data sections executable sets
+# text_only = true and names its code sections in extra_sections.
+text_only = true
+extra_sections = ["D3D", "D3DX", "XGRPH", "DSOUND", "XMV", "XPP", "DOLBY"]
+
+[mods]
+# The functions a mod hooks (the CLI's docs/manifest.md, [mods]); one
+# release, so plain VAs, resolved into config/hook_functions.json. The fov
+# mod (src/fov_mod.c, openspec change fov-mod): sub_00021D80 sets a camera
+# slot (view matrix, FOV); its pre rewrites the FOV argument the player's
+# first-person camera passes. No skip; it returns nothing the game reads.
+# The glow mod (src/glow_mod.c, openspec change glow-filter-mod) skips
+# sub_00180680 (the glow filter's soft copy) and, with its light setting,
+# sub_001826A0 (the light glow's composite, a thiscall that pops its two
+# arguments: ret_pop 8 in the slot). Both draw and return nothing the caller
+# reads.
+hook_functions = ["0x00021D80", "0x00180680", "0x001826A0"]
+# sub_00021D80's last path tail-calls on, so analyze cannot settle the x87 depth; it
+# returns an int (al) or nothing, never a float. The glow mod's two draw and
+# return nothing (draw callback sub_00012A00 reads no result).
+no_st0 = ["0x00021D80", "0x00180680", "0x001826A0"]
+
+[build]
+# The CMake target and file name: build-win/breakdown_recomp.exe
+exe = "breakdown_recomp"
+# windows builds on every host (llvm-mingw); macos builds on a Mac (Apple
+# clang); linux is the native Linux build (DXVK-native), cross-built
+# against the Steam Runtime 3.0 (sniper) sysroot, the Deck's build (the
+# Deck runs it natively, never under Proton). Drop one to stop `build`
+# offering it.
+targets = ["windows", "macos", "linux"]
+linux_dir = "build-linux"
+# The enhancements layer (the menu, render scale, present shaders; stock
+# until a player changes them) and the APU's DSP JIT (the toolkit's default
+# where it has an archive for the target).
+stock_cmake = ["-DXBOXRECOMP_ENHANCE=ON", "-DXBOXRECOMP_APU_DSP=ON"]
+
+# How much memory one generated-code compile job takes sets how many run
+# at once. Unset, it is estimated (140 MiB per MB of the largest gen/
+# file); after a build, `breakdown doctor` shows the measured peak on its
+# `build jobs` line, and that figure goes here.
+# [build.resources]
+# gen_job_mib = 1200
+# tool_mib = 1700        # the largest single pipeline tool (disasm)
+# tool_step = "disasm"
+
+[data]
+game_files = "game_files"
+
+# The golden scenarios (the CLI's golden.py): the title, the main menu and
+# the first level under control, each a flip-timed pad script. Their
+# reference frames (game output) stay under the ignored analysis/: never
+# in git, never published. No enhance_stock: the game sets no enhancement
+# keys of its own.
+[golden]
+json = "config/golden/golden.json"
+frames = "analysis/golden/frames"
+
+# Packaging (a private bundle with your own dump inside): Windows, the
+# native Linux build (the Deck, no steamos/Proton bundle: the user wants
+# the Deck native only) and the Mac. The launcher <app>.exe sits beside
+# breakdown_recomp.exe, and the name is the data folder too.
+[package]
+app = "Breakdown"
+product = "breakdown-recomp"
+targets = ["windows", "linux", "macos"]
+# macos: Breakdown.app in a DMG, with the Homebrew dylibs the Mac build
+# links (otool -L build/breakdown_recomp: SDL3, OpenSSL's libcrypto and
+# libepoxy; no sdl2-compat, so no dlopen companion); the launcher and
+# Info.plist are the game's own, in packaging/macos/.
+brew = ["sdl3", "openssl", "libepoxy"]
+content = "packaging"
+templates = "packaging"
+icon = "xbe"
+
+# The bench (the CLI's docs/commands.md, `breakdown bench`): the host facts
+# (BENCH_HOST, BENCH_DIR, ...) come from the environment or
+# scripts/bench.env, never from here. The toolkit's Proton tests are not
+# run before a golden: the Deck runs the native build, and the PC is the
+# Windows host.
+[bench]
+remote_name = ""
+main_branch = "main"
+toolkit_branch = "posix-host/portability"
+toolkit_tests = false
+
+# The public repo (opt-in): `breakdown public init`, then each round
+# `breakdown public export` and the push it prints; the private notes, the
+# patterns and the rewrite rules stay out of it. See the CLI's
+# docs/layout.md.
+[public]
+url = "git@github.com:apexJCL/breakdown-recomp.git"
+author = "carlos <4037632+apexJCL@users.noreply.github.com>"
+
+# The player build wizard (the CLI's docs/wizard.md): a windowed program
+# that clones this repo at the release tag, checks the host, asks for the
+# dump, a target and these options, and runs package. `./breakdown wizard
+# build` makes its downloads from this table at a tag, and
+# .github/workflows/release-wizard.yml attaches them to the release.
+[wizard]
+repo = "https://github.com/apexJCL/breakdown-recomp.git"
+# The wizard offers windows, steamos and macos only (the CLI's
+# wizard/internal/gamecfg), so the native Linux build (the Deck) stays a
+# by-hand `breakdown package linux`, as BLiNX 1's does.
+targets = ["windows", "macos"]
+# No icon: the CLI's generic gamepad glyph. The game's art and its
+# publisher's marks are not mine to publish; the bundle's own icon comes
+# from the player's XBE ([package] icon).
+
+# The wizard's open-source credits (xboxrecomp-cli docs/wizard.md,
+# Credits): this repo is mine, listed first, before the CLI's repos.
+[[wizard.credit]]
+name = "breakdown-recomp"
+role = "this recompilation of BREAKDOWN for PC and Mac"
+license = "MIT"
+url = "https://github.com/apexJCL/breakdown-recomp"
+own = true
+
+# Only the basic tweaks: everything else (filter, anisotropic filtering,
+# pacing, the menu, the mods) is in config.default.toml and the in-game
+# menu.
+[[wizard.option]]
+key = "scale"
+label = "Render scale"
+hint = "Draws the game sharper on a big screen; needs a faster graphics card."
+kind = "range"
+# The toolkit's render.scale stops at 4 (SCALE_MAX in src/enhance/enhance.c).
+min = 1
+max = 4
+default = 1
+config = "render.scale"
+labels = { "1" = "as on the Xbox", "2" = "twice as sharp", "3" = "three times", "4" = "four times, the sharpest" }
+
+[[wizard.option]]
+key = "fullscreen"
+label = "Start fullscreen"
+kind = "bool"
+default = false
+config = "present.fullscreen"

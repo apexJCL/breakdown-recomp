@@ -1,0 +1,4 @@
+[
+  {"start": "0x0011CB30", "source": "ICALL failure at the title screen after Start (runs/breakdown-boot/iter1-start1: 'Failed to resolve VA 0x0011CB30', then SIGSEGV in sub_0017E350's strcmp on the garbage it returned). A state function the title hands around as a pointer (mov eax, 0x11cb30 at 0x0011CB47/0x0011CB8F); the disassembler folded it into sub_0011CA70 behind int3 padding.", "observed": true},
+  {"start": "0x000B8000", "source": "Same shape, not yet hit: referenced only as an immediate (0x000B813C) behind int3 padding, folded into sub_000B7F90.", "observed": false}
+]

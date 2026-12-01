@@ -1,0 +1,44 @@
+Install and update (Windows)
+----------------------------
+Keep this folder together: the setup program copies game_files\ from the
+folder it runs in. Run Breakdown-@VERSION@-setup.exe. It installs for your
+user only (no administrator rights) to %LOCALAPPDATA%\Programs\Breakdown
+and adds a Start Menu entry. Running a newer setup installs on top and
+keeps your saves. Uninstall from Settings > Apps; your saves and settings
+stay in %LOCALAPPDATA%\Breakdown.
+
+Windows may warn before running the setup program or Breakdown.exe: they
+are built on your machine and not signed. SmartScreen: "More info" > "Run
+anyway". If the folder came as a .zip downloaded or copied from another
+machine, right-click the .zip > Properties > Unblock before extracting
+(Mark of the Web), or Windows asks again for every file.
+
+To keep saves and settings somewhere else, set BREAKDOWN_DATA_DIR (a
+Windows environment variable) to that folder before starting the game.
+@if enhance@
+
+Options
+-------
+Your options live in config\config.toml in %LOCALAPPDATA%\Breakdown.
+config.default.toml, in the install folder, lists every option at its
+default. Copy a line from it into your config.toml and change it there,
+for example "scale = 2" under "[render]" to draw at twice the resolution.
+An update replaces config.default.toml but never touches your file.
+
+The game starts in a window. "fullscreen = true" under "[present]" in
+your config.toml starts it fullscreen.
+@endif@
+
+Launcher settings are KEY=value lines in config\launch.env in the same
+folder; launch.env.default in the install folder lists the defaults.
+
+Note: this is an early port. It has been brought up with a scripted
+controller from the title screen through the main menu and the opening of
+the first level into first-person control; a full play-through has not
+been tried, and the sound has not been checked.
+
+Controls
+--------
+Use a controller (XInput pad 1). The game reads only the pad: left stick
+walks, right stick looks, the right trigger punches, A uses what is in
+front of you, Start pauses.
