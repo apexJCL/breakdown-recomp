@@ -31,5 +31,5 @@
 
 ## 4. Follow-up
 
-- [ ] 4.1 toolkit: render small offscreen glow surfaces at guest resolution so the light glow's taps do
+- [x] 4.1 (moved to follow-up the tracker item) toolkit: render small offscreen glow surfaces at guest resolution so the light glow's taps do
   not ring at render scale > 1 (design D1; option A in notes/breakdown-boot/review-ITEM-20261130.md)

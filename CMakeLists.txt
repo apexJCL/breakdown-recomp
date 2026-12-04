@@ -41,6 +41,14 @@ if(NOT WIN32)
     find_package(OpenSSL REQUIRED)
 endif()
 
+# The toolkit's enhancements layer (the menu, render scale, present filter,
+# fullscreen; config/config.toml over config.default.toml beside the
+# executable). ON for this title, every key stock by default, so a configure
+# outside the CLI's stock_cmake still gets the menu; not FORCE, so
+# -DXBOXRECOMP_ENHANCE=OFF builds a layer-free binary for A/B.
+set(XBOXRECOMP_ENHANCE ON CACHE BOOL
+    "Build the enhancements layer (config.toml, RECOMP_RENDER_SCALE, ...)")
+
 # Add xboxrecomp as a subdirectory -- this builds all 6 runtime libraries
 # and provides the 'xboxrecomp' umbrella target to link against.
 add_subdirectory(${XBOXRECOMP_DIR} ${CMAKE_BINARY_DIR}/xboxrecomp)
@@ -95,7 +103,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE xboxrecomp)
 
 # The toolkit's opt-in enhancements layer (render scale, present filter,
 # fullscreen; config/config.toml over config.default.toml beside the
-# executable). Configure with -DXBOXRECOMP_ENHANCE=ON to build it; main.c's
+# executable). Built while XBOXRECOMP_ENHANCE is ON (set above); main.c's
 # host_enhance_init then loads it, and without it main.c builds as before.
 if(TARGET xbox_enhance)
     target_link_libraries(${PROJECT_NAME} PRIVATE xbox_enhance)

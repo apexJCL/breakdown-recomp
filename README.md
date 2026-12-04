@@ -17,7 +17,7 @@ emulator, and no disc in a drive once it is built.
 > | Your computer | Download |
 > |---|---|
 > | Windows 10 or 11 (x86-64) | `breakdown-wizard-<version>-windows-x64.zip` |
-> | Mac (Apple silicon) | `breakdown-wizard-<version>-macos.zip` |
+> | Mac (Apple silicon) | `breakdown-wizard-<version>-macos-arm64.zip` |
 <!-- /xbr:readme:download -->
 
 **No game is included.** You need your own legally obtained copy of
@@ -111,8 +111,8 @@ Top known issues:
 
 F10 on the keyboard (Guide+A, or Back+L3 held on a pad) opens a menu over
 the game while it keeps running. Its pages: Render (scale, aspect,
-filtering, movies), Shaders, Mods, Stats, Controls, Saves and Files. Most
-settings apply at once; Save keeps what you changed.
+filtering, movies), Shaders, Audio (volume), Mods, Stats, Controls, Saves
+and Files. Most settings apply at once; Save keeps what you changed.
 
 <!-- TODO(screenshot): the menu's Render page over the game -->
 > *Screenshot to come: the in-game menu.*

@@ -1,0 +1,14 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "BREAKDOWN",
+  "system": "Xbox",
+  "type": "recomp",
+  "project": "breakdown-recomp",
+  "status": "in-progress",
+  "targets": [
+    "Windows",
+    "macOS",
+    "Linux"
+  ],
+  "toolchain": "xboxrecomp"
+}
