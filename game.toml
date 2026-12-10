@@ -40,8 +40,8 @@ title = "BREAKDOWN"
 # The xboxrecomp-cli ./breakdown runs: the bootstrap clones it at this release
 # tag (or commit) when it finds none; with both, the commit locks the tag.
 # `breakdown pins refresh` prints the newest release.
-tag = "v0.25.0"
-commit = "4bdc6ea5444d72f7ff8d6d871b8a8da0310ca619"
+tag = "v0.28.0"
+commit = "08c99a3aa36ff86ca15f297b58ca379abe01bde2"
 url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 
 [toolkit]
@@ -49,8 +49,8 @@ url = "https://github.com/apexJCL/xboxrecomp-cli.git"
 # release tag pins it too: tag = "..." (branch is then optional).
 url = "https://github.com/apexJCL/xboxrecomp.git"
 branch = "blinx2/portability"
-tag = "blinx2-v0.17.2"
-commit = "05d167df4958b1e6558c1abf979fceaa66a23d19"
+tag = "blinx2-v0.17.5"
+commit = "f3ed095e43101f2f453abc004551174ecd2b7bd7"
 
 [toolchain]
 # The llvm-mingw release the windows target cross-compiles with, on every host.
@@ -176,6 +176,29 @@ status = "in-progress"
 # listed on its own; [package] targets (what gets packaged) stays apart.
 targets = ["Windows", "macOS", "Linux"]
 
+# The DecompBuddy listing (.decompbuddy.json at the public repo's root,
+# written by every export): the README's pitch and its hero shot.
+[public.decompbuddy]
+description = """\
+BREAKDOWN, Namco's 2004 first-person action game, as a native program \
+for Windows, Apple silicon Macs, Linux and the Steam Deck (no Proton), \
+built from your own disc by static recompilation. An early port: the \
+opening and the first level play today. On top: a wider first-person \
+view (65 to 110 degrees), an option to remove the ghost image laid over \
+many scenes, widescreen without pop-in (still being tested), up to 4x render scale, \
+anisotropic filtering, CRT and FSR shaders, and an in-game menu driven \
+by the pad."""
+art = "docs/images/hero.png"
+# The wizard builds for Windows and the Mac only; the default notes
+# would send a Linux or Deck player to a wizard that has no build for them.
+install_notes = """\
+Download the BREAKDOWN build wizard for Windows or a Mac from the \
+releases page and run it. It builds the game on your computer from your \
+own disc: an Xbox disc image (.iso) or its extracted folder. On a Steam \
+Deck or Linux PC the native build is made by hand for now: the README \
+has the steps. No game files are included or downloaded: you need your \
+own copy."""
+
 # The player build wizard (the CLI's docs/wizard.md): a windowed program
 # that clones this repo at the release tag, checks the host, asks for the
 # dump, a target and these options, and runs package. `./breakdown wizard
@@ -190,6 +213,17 @@ targets = ["windows", "macos"]
 # No icon: the CLI's generic gamepad glyph. The game's art and its
 # publisher's marks are not mine to publish; the bundle's own icon comes
 # from the player's XBE ([package] icon).
+
+# The RecompLauncher setup screen (recomplauncher.json in each wizard
+# archive). The dumps are Redump's, read from each disc's page on
+# 2026-12-04; a copy that matches none still builds.
+[wizard.launcher]
+
+# https://redump.org/disc/13508/
+[[wizard.launcher.dumps]]
+name = "Breakdown (USA)"
+size = 7825162240
+crc32 = "752eb29d"
 
 # The wizard's open-source credits (xboxrecomp-cli docs/wizard.md,
 # Credits): this repo is mine, listed first, before the CLI's repos.

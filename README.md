@@ -1,12 +1,60 @@
 # BREAKDOWN
 
-*BREAKDOWN* is Namco's 2004 first-person action game for the Xbox: you
-wake up as Derrick Cole with no memory, and fight your way out with your
-fists, seen through his own eyes. This project turns your own copy of the
-Xbox disc into a game that runs on Windows, a Mac or a Steam Deck. No
-emulator, and no disc in a drive once it is built.
+<!-- xbr:badges -->
+[![Release](https://img.shields.io/github/v/release/apexJCL/breakdown-recomp)](https://github.com/apexJCL/breakdown-recomp/releases/latest) ![Windows](https://img.shields.io/badge/Windows-x64-0078D6) ![macOS](https://img.shields.io/badge/macOS-Apple%20silicon-000000?logo=apple) ![Linux](https://img.shields.io/badge/Linux-x64-FCC624?logo=linux&logoColor=black) ![Steam Deck](https://img.shields.io/badge/Steam%20Deck-native-1A9FFF?logo=steamdeck)
+<!-- /xbr:badges -->
 
 ![Alex in the lab at the start of the first level, at render scale 3 on Windows (D3D11)](docs/images/hero.png)
+
+*BREAKDOWN* is Namco's 2004 first-person action game for the Xbox: you
+wake up as Derrick Cole with no memory, and fight your way out with your
+fists, seen through his own eyes. This is a static recompilation of it:
+your own copy of the Xbox disc becomes a native game for Windows, an Apple
+silicon Mac, or a Steam Deck or Linux PC, with no disc in a drive once it
+is built. It is early: the opening and the first level play today, sharper
+and wider than the Xbox could show them.
+
+## Highlights
+
+- **A wider first-person view:** an optional mod widens Derrick's view
+  from the game's 65 degrees to 90, or anywhere from 65 to 110, and the
+  game culls to the wider view so nothing goes missing at the edges.
+- **Remove the ghost image:** an optional mod turns off the blurred,
+  see-through copy the game lays over many scenes, and can also drop the
+  light glow round lamps and signs that doubles up at high render scales.
+- **Widescreen without pop-in:** 16:9, 16:10 or 21:9 keep the height of
+  view and show more at the sides (Hor+), and the game draws what lies
+  beyond the old 4:3 edge instead of dropping it. Still being tested (see
+  [Status](#status)).
+- **Render scale with no fixed top:** the 3D drawn at any multiple of the
+  Xbox's 640x480 your GPU can draw, picked in the wizard or changed while
+  you play.
+- **A sharper, cleaner picture:** anisotropic filtering up to 16x, a
+  choice of scaling filter (nearest, linear or integer), and 2D art kept
+  on the Xbox's pixel grid so tiled menus and the HUD show no seams.
+- **CRT and FSR shaders:** an old TV's scanlines and shadow mask, or AMD's
+  upscaler, tuned and saved as profiles of your own.
+- **Movies your way:** with a wide aspect ratio, the 4:3 movies keep black
+  bars, stretch to fit or crop to fill.
+- **An in-game menu:** F10, or Guide+A or Back+L3 held on a pad, opens it
+  over the running game; it is driven from the pad, with a help pane
+  beside each section, and most settings apply at once.
+- **Native on every system:** Direct3D 11 on Windows, Metal on the Mac,
+  and a native Linux build with DXVK for the Steam Deck and Linux PCs (no
+  Proton).
+- **Your controller:** Xbox pads on Windows (others through Steam Input),
+  and Xbox, PlayStation or any pad SDL knows on the Mac and Linux.
+
+![The lab door at render scale 1, as on the Xbox, and at render scale 3: sharper edges on the door frame, the lamps and the exit sign](docs/images/pair-scale.png)
+
+![The title screen](docs/images/title.png)
+
+![The lab's double door open onto the corridor, in first person](docs/images/stage.png)
+
+## Get started
+
+You need your own copy of the game: there is no game data or game code in
+this repository or its releases.
 
 <!-- xbr:readme:download -->
 > [!TIP]
@@ -20,8 +68,8 @@ emulator, and no disc in a drive once it is built.
 > | Mac (Apple silicon) | `breakdown-wizard-<version>-macos-arm64.zip` |
 <!-- /xbr:readme:download -->
 
-**No game is included.** You need your own legally obtained copy of
-BREAKDOWN; everything the builder makes from it stays on your machines.
+Everything the builder makes from your copy stays on your machines. The
+Steam Deck and Linux build is made by hand for now ([below](#by-hand)).
 
 <!-- xbr:readme:release -->
 > [!IMPORTANT]
@@ -101,11 +149,7 @@ Top known issues:
 - The sound has not been checked through the game yet.
 - Play with a controller: the keyboard is not set up for play.
 
-## Showcase
-
-![The title screen](docs/images/title.png)
-
-![The lab's double door open onto the corridor, in first person](docs/images/stage.png)
+## Features in detail
 
 ### The in-game menu
 
@@ -126,7 +170,7 @@ The wizard also asks for the render scale before it builds.
 
 | Mod | Menu page | What it does | Default |
 |---|---|---|---|
-| **Render scale** | Render | Draws the 3D at 1 to 4 times the Xbox's resolution: sharper, slower. | 1 |
+| **Render scale** | Render | Draws the 3D at a whole multiple of the Xbox's resolution, with no fixed top: sharper, slower. | 1 |
 | **Aspect ratio** | Render | Widescreen: 16:9, 16:10 or 21:9 show more at the sides instead of stretching the picture (from the next start). | 4:3 |
 | **Movies** | Render | With a wide aspect ratio, what the full-screen movies do: black bars at the sides, stretched to fit, or cropped to fill. | black |
 | **Anisotropic filtering** | Render | Sharper floors and walls seen at a slant: 2, 4, 8 or 16. | 0 |
@@ -141,9 +185,7 @@ The wizard also asks for the render scale before it builds.
 
 The Xbox drew the game at 640x480. Render scale 3 draws the 3D at three
 times that; the wizard asks for it, and Render > Render scale changes it
-while you play.
-
-![The lab door at render scale 1, as on the Xbox, and at render scale 3: sharper edges on the door frame, the lamps and the exit sign](docs/images/pair-scale.png)
+while you play. The comparison is under [Highlights](#highlights).
 
 #### Aspect ratio
 
@@ -254,7 +296,7 @@ The failures players hit most:
 ## Report a bug
 
 [Open a bug report](https://github.com/apexJCL/breakdown-recomp/issues/new?template=bug_report.yml):
-the form asks for what we need (your game version, the build version, where
+the form asks for what I need (your game version, the build version, where
 you play, your settings and the logs). Never attach game files, a disc
 image, a save or a built bundle. Problems with the wizard or the
 `./breakdown` commands themselves go to
