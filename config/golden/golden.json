@@ -293,6 +293,11 @@
         "RECOMP_PAD_SCRIPT": "f300:start,f450:a,f600:start,f750:a,f900:start,f1050:a,f1200:start,f1350:a,f1500:start,f1650:a,f9000:ly=-32767:300,f9400:rx=32767:150,f9700:ly=-32767:300,f10100:rx=-32767:150,f10400:a,f10600:ly=-32767:300,f11000:rx=32767:150,f11300:ly=-32767:300,f11700:rx=32767:120,f11850:start,f12050:a,f12200:ly=32767:200,f12550:ly=-32767:200,f12900:rx=-32767:120,f13150:ry=32767:90,f13400:lx=32767:150,f13700:a,f13850:ly=32767:300"
       },
       "seconds": 420,
+      "dump_slack": [
+        80,
+        12
+      ],
+      "dump_slack_why": "[before, after] the reference flip. The level's first flip comes when the opening_credit movie ends on wall time, so its flip moves with how many flips the movie takes: 4946-4950 with the walker's run-ahead at 64 (the reference, 20261203-175425), 4892-4896 at the run-ahead of one segment src/main.c sets since the tracker item (PC runs 20261227-212347, cold shader cache, and 20261227-213308, warm), never later. 80 before covers that and a few flips of the movie's own spread; 12 after is the default.",
       "min_flips": 13500,
       "min_flips_why": "4946 flips at 60 a second to the level (82 s), then 30 a second (two vblanks a flip, the title's own rate in the level): the last checked frame, 12001, comes at ~320 s and the last step's hold (f13850:ly, 300 flips) ends at 14150, ~392 s; the run goes to its 420 s (15030 flips on the PC). A run that hangs in the load (the opening_credit movie at 10 batches), or crashes in the level (the 0x0011CB30 ICALL miss before the seed), stops well under 13500; the 35 s of slack covers a host whose movie or load takes longer.",
       "frames": [

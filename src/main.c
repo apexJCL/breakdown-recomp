@@ -784,6 +784,25 @@ static int host_main(void)
     if (!recomp_env(RENV_DISPATCH_GATE))
         recomp_env_set(RENV_DISPATCH_GATE, "1");
 
+    /* The walker's run-ahead at one segment, not the toolkit's 64
+     *. The title keeps one frame in flight (the callback count
+     * above) and builds the next frame while the GPU runs the current one:
+     * it rewrites the pushbuffers it jumps to (0x80A9xxxx, 0x80C1xxxx),
+     * jump back to the ring included, while the current frame may still
+     * have to run them. The console's GPU is done with them within a
+     * millisecond. A walker that is slow for a moment (shader compiles at
+     * the first area change, hon_under, on a first run) let the title
+     * that far ahead at depth 64: the walk took the rewritten jump into
+     * ring words not written yet, stopped, skipped the frame's fence and
+     * callback, and the title waited for good (PC play golden 6248 flips
+     * of 15000, every run with a cold shader cache). At one segment the
+     * title waits at its next KickOff until the walk has run the frame
+     * before. An explicit RECOMP_DEBUG=run_ahead still wins. The
+     * deterministic mode keeps the toolkit's default, the lockstep its
+     * replays were recorded with. */
+    if (!recomp_env(RENV_RUN_AHEAD) && !recomp_env_on(RENV_DETERMINISTIC))
+        recomp_env_set(RENV_RUN_AHEAD, "1");
+
     /* Step 3: Initialize Xbox memory layout */
     printf("Initializing Xbox memory layout...\n");
     if (!xbox_MemoryLayoutInit(xbe_data, xbe_size)) {

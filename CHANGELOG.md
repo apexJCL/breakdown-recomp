@@ -12,6 +12,44 @@ No release contains game data: you build the game from your own disc.
 
 ## [Unreleased]
 
+## [2026.12.5] - 2026-12-28
+
+**A fix for the freeze at the first area change, and sharper pictures
+above your screen's resolution.**
+
+- **No more freeze at the first area change:** the first time you played,
+  the game could stop for good when you left the opening area, while
+  your graphics driver was still preparing the new area's shaders. It now
+  waits for the picture to catch up instead.
+- **Sharper above your screen's resolution:** a render scale larger than
+  the screen (4x and up on a 1440p monitor) used to sample the frame once
+  a pixel, so every scale past the screen's size showed the same jaggies,
+  only slower. The frame is now averaged down on Windows, macOS and Linux,
+  so the extra scale smooths the edges.
+
+### For developers
+
+- **Run-ahead at one segment:** the game sets the toolkit's walker
+  run-ahead to depth 1 (was the default 64). The title rewrites the
+  pushbuffers it jumps to while the previous frame may still run them,
+  which a slow walk lost at depth 64. `RECOMP_DEBUG=run_ahead`
+  still overrides it.
+- **Pins:** xboxrecomp-cli v0.31.0 and toolkit blinx2-v0.18.2, up from
+  v0.30.0 and blinx2-v0.18.1 (2026.12.4). gen/ regenerates on the next
+  build (the CLI's generation key now covers middleware ranges; this game
+  declares none).
+- **Toolkit blinx2-v0.18.2:** netplay LAN discovery and the session mod
+  hold-off; time-stretched session audio (WSOLA, bit-exact at tempo 1);
+  occlusion counts at guest resolution above 1x (`occ_grid`); the
+  occlusion settle budget follows `render.scale` (8 ms a 1x step, at most
+  32 ms); the present averages a shrunk frame (D3D11, Metal); `det.pipe`
+  and deterministic scheduling (direct wakes, one APU grant a step, the
+  deterministic threads on one CPU on Linux and Windows); Android asks
+  for a 60 Hz display mode and caps `render.scale` by memory.
+- **CLI v0.31.0:** `[[pipeline.middleware]]`, third-party ranges whose
+  functions read as the library's in gen; the new-game
+  `config.default.toml` carries `det.pipe`.
+
 ## [2026.12.4] - 2026-12-25
 
 **A toolkit and CLI update: a D3D11 renderer fix for one-frame glitches, and
